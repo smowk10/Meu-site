@@ -1,0 +1,951 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login Hacker 🔥 Firebase</title>
+    <!-- Font Awesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.7.0/firebase-auth-compat.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Matrix Background Effect */
+        #matrix-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        .matrix-char {
+            position: absolute;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+            font-size: 20px;
+            text-shadow: 0 0 5px #0f0;
+            animation: fall linear infinite;
+            opacity: 0.8;
+        }
+
+        @keyframes fall {
+            from {
+                transform: translateY(-100%);
+            }
+            to {
+                transform: translateY(100vh);
+            }
+        }
+
+        /* Glitch Effect */
+        .glitch {
+            position: relative;
+            animation: glitch 3s infinite;
+        }
+
+        @keyframes glitch {
+            0%, 100% { transform: translate(0); }
+            33% { transform: translate(-2px, 1px); }
+            66% { transform: translate(2px, -1px); }
+        }
+
+        /* Container */
+        .container {
+            background: rgba(0, 20, 0, 0.85);
+            backdrop-filter: blur(10px);
+            border: 2px solid #0f0;
+            border-radius: 20px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3),
+                        inset 0 0 20px rgba(0, 255, 0, 0.2);
+            width: 100%;
+            max-width: 450px;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            animation: terminalPulse 4s infinite;
+        }
+
+        @keyframes terminalPulse {
+            0%, 100% { border-color: #0f0; box-shadow: 0 0 30px rgba(0, 255, 0, 0.3); }
+            50% { border-color: #0c0; box-shadow: 0 0 50px rgba(0, 255, 0, 0.5); }
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #0f0, transparent);
+            animation: scan 4s linear infinite;
+        }
+
+        @keyframes scan {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .header {
+            background: #000;
+            color: #0f0;
+            padding: 30px 30px 20px;
+            text-align: center;
+            border-bottom: 1px solid #0f0;
+            position: relative;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+        }
+
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 10px;
+            font-weight: 600;
+            text-shadow: 0 0 10px #0f0;
+            animation: textFlicker 3s infinite;
+        }
+
+        @keyframes textFlicker {
+            0%, 100% { opacity: 1; text-shadow: 0 0 10px #0f0; }
+            95% { opacity: 0.9; text-shadow: 0 0 5px #0f0; }
+            96% { opacity: 0.8; text-shadow: 0 0 15px #0f0; }
+            97% { opacity: 0.9; text-shadow: 0 0 5px #0f0; }
+        }
+
+        .header p {
+            opacity: 0.8;
+            font-size: 14px;
+            color: #0f0;
+        }
+
+        /* Instagram Banner */
+        .instagram-banner {
+            background: linear-gradient(45deg, #000, #0a0a0a);
+            border: 1px solid #0f0;
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 20px 0;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .instagram-banner::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.1), transparent);
+            animation: scan 3s linear infinite;
+        }
+
+        .instagram-info {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .instagram-icon {
+            width: 40px;
+            height: 40px;
+            background: linear-gradient(45deg, #f09433, #d62976, #962fbf, #4f5bd5);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: #fff;
+            box-shadow: 0 0 15px rgba(255, 255, 255, 0.3);
+        }
+
+        .instagram-text {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .instagram-label {
+            color: #0f0;
+            font-size: 12px;
+            opacity: 0.7;
+            letter-spacing: 1px;
+        }
+
+        .instagram-username {
+            color: #0f0;
+            font-size: 18px;
+            font-weight: bold;
+            text-shadow: 0 0 8px #0f0;
+            letter-spacing: 2px;
+        }
+
+        .instagram-follow {
+            background: transparent;
+            border: 1px solid #0f0;
+            color: #0f0;
+            padding: 8px 15px;
+            border-radius: 5px;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            font-family: 'Courier New', monospace;
+        }
+
+        .instagram-follow:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 20px #0f0;
+        }
+
+        .instagram-follow i {
+            font-size: 16px;
+        }
+
+        .form-container {
+            padding: 30px;
+        }
+
+        .tab-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+            border-bottom: 1px solid #0f0;
+            padding-bottom: 10px;
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: none;
+            border: 1px solid #0f0;
+            padding: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            color: #0f0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .tab-btn:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 20px #0f0;
+        }
+
+        .tab-btn.active {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 20px #0f0;
+        }
+
+        .tab-content {
+            display: none;
+            animation: terminalFade 0.5s ease;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        @keyframes terminalFade {
+            from {
+                opacity: 0;
+                transform: translateX(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #0f0;
+            font-weight: 500;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .input-group input {
+            width: 100%;
+            padding: 15px;
+            background: #000;
+            border: 1px solid #0f0;
+            border-radius: 5px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            color: #0f0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #0f0;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+            background: #0a0a0a;
+        }
+
+        .input-group input::placeholder {
+            color: #0f0;
+            opacity: 0.3;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #0f0;
+            border-radius: 5px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.2), transparent);
+            transition: left 0.5s;
+        }
+
+        .btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-primary {
+            background: #000;
+            color: #0f0;
+        }
+
+        .btn-primary:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 30px #0f0;
+        }
+
+        .btn-google {
+            background: #000;
+            color: #0f0;
+            border-color: #0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn-google:hover {
+            background: #0f0;
+            color: #000;
+            box-shadow: 0 0 30px #0f0;
+        }
+
+        .btn-google i {
+            color: #0f0;
+            transition: all 0.3s ease;
+        }
+
+        .btn-google:hover i {
+            color: #000;
+        }
+
+        .divider {
+            text-align: center;
+            margin: 20px 0;
+            position: relative;
+            color: #0f0;
+        }
+
+        .divider::before,
+        .divider::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            width: 45%;
+            height: 1px;
+            background: #0f0;
+            opacity: 0.3;
+        }
+
+        .divider::before {
+            left: 0;
+        }
+
+        .divider::after {
+            right: 0;
+        }
+
+        .divider span {
+            background: transparent;
+            padding: 0 10px;
+            color: #0f0;
+            font-size: 14px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-size: 14px;
+            display: none;
+            font-family: 'Courier New', monospace;
+            border-left: 3px solid;
+        }
+
+        .message.error {
+            background: rgba(255, 0, 0, 0.1);
+            color: #f00;
+            border-color: #f00;
+            display: block;
+            text-shadow: 0 0 5px #f00;
+        }
+
+        .message.success {
+            background: rgba(0, 255, 0, 0.1);
+            color: #0f0;
+            border-color: #0f0;
+            display: block;
+            text-shadow: 0 0 5px #0f0;
+        }
+
+        .user-info {
+            text-align: center;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid #0f0;
+            border-radius: 5px;
+            margin-top: 20px;
+        }
+
+        .user-info img {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            margin-bottom: 15px;
+            border: 3px solid #0f0;
+            box-shadow: 0 0 20px #0f0;
+        }
+
+        .user-info h3 {
+            color: #0f0;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .user-info p {
+            color: #0f0;
+            margin-bottom: 15px;
+            opacity: 0.8;
+        }
+
+        .btn-logout {
+            background: #000;
+            color: #f00;
+            border-color: #f00;
+        }
+
+        .btn-logout:hover {
+            background: #f00;
+            color: #000;
+            box-shadow: 0 0 30px #f00;
+        }
+
+        .btn-logout:hover i {
+            color: #000;
+        }
+
+        .forgot-password {
+            text-align: right;
+            margin-top: 5px;
+        }
+
+        .forgot-password a {
+            color: #0f0;
+            text-decoration: none;
+            font-size: 14px;
+            opacity: 0.8;
+            transition: all 0.3s ease;
+        }
+
+        .forgot-password a:hover {
+            opacity: 1;
+            text-shadow: 0 0 10px #0f0;
+        }
+
+        /* Terminal cursor effect */
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background: #0f0;
+            animation: blink 1s infinite;
+            margin-left: 5px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        /* Loading animation */
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 2px solid #0f0;
+            border-top-color: transparent;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Responsive */
+        @media (max-width: 480px) {
+            .container {
+                margin: 10px;
+            }
+            
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .instagram-banner {
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .instagram-info {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Background Canvas -->
+    <canvas id="matrix-bg"></canvas>
+
+    <div class="container">
+        <div class="header">
+            <h1 class="glitch">&gt;_ Firebase Auth<span class="cursor"></span></h1>
+            <p>ACCESS TERMINAL v1.0 // Secure Login</p>
+        </div>
+
+        <!-- Instagram Banner -->
+        <div class="instagram-banner">
+            <div class="instagram-info">
+                <div class="instagram-icon">
+                    <i class="fab fa-instagram"></i>
+                </div>
+                <div class="instagram-text">
+                    <span class="instagram-label">>_ FOLLOW THE HACKER</span>
+                    <span class="instagram-username">@aldayrlopes</span>
+                </div>
+            </div>
+            <a href="https://www.instagram.com/aldayrlopes?igsh=Zm5uNDNyeGlmZWh0&utm_source=qr" target="_blank" class="instagram-follow">
+                <i class="fab fa-instagram"></i>
+                [ FOLLOW ]
+            </a>
+        </div>
+
+        <div class="form-container" id="app">
+            <!-- Formulários de Login/Registro -->
+            <div id="authForms">
+                <div class="tab-buttons">
+                    <button class="tab-btn active" onclick="switchTab('login')">[ LOGIN ]</button>
+                    <button class="tab-btn" onclick="switchTab('register')">[ REGISTER ]</button>
+                </div>
+
+                <div id="message" class="message"></div>
+
+                <!-- Formulário de Login -->
+                <div id="loginForm" class="tab-content active">
+                    <form onsubmit="handleLogin(event)">
+                        <div class="input-group">
+                            <label>>_ EMAIL:</label>
+                            <input type="email" id="loginEmail" placeholder="hacker@matrix.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label>>_ PASSWORD:</label>
+                            <input type="password" id="loginPassword" placeholder="********" required>
+                        </div>
+                        <div class="forgot-password">
+                            <a href="#" onclick="resetPassword(event)">[ Forgot password? ]</a>
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-terminal"></i> EXECUTE LOGIN
+                        </button>
+                    </form>
+
+                    <div class="divider">
+                        <span>|| DECRYPT OPTIONS ||</span>
+                    </div>
+
+                    <button class="btn btn-google" onclick="loginWithGoogle()">
+                        <i class="fab fa-google"></i>
+                        [ GOOGLE AUTH ]
+                    </button>
+                </div>
+
+                <!-- Formulário de Registro -->
+                <div id="registerForm" class="tab-content">
+                    <form onsubmit="handleRegister(event)">
+                        <div class="input-group">
+                            <label>>_ USERNAME:</label>
+                            <input type="text" id="registerName" placeholder="Neo" required>
+                        </div>
+                        <div class="input-group">
+                            <label>>_ EMAIL:</label>
+                            <input type="email" id="registerEmail" placeholder="neo@matrix.com" required>
+                        </div>
+                        <div class="input-group">
+                            <label>>_ PASSWORD:</label>
+                            <input type="password" id="registerPassword" placeholder="********" required minlength="6">
+                        </div>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-user-plus"></i> CREATE ACCOUNT
+                        </button>
+                    </form>
+
+                    <div class="divider">
+                        <span>|| DECRYPT OPTIONS ||</span>
+                    </div>
+
+                    <button class="btn btn-google" onclick="loginWithGoogle()">
+                        <i class="fab fa-google"></i>
+                        [ GOOGLE AUTH ]
+                    </button>
+                </div>
+            </div>
+
+            <!-- Informações do Usuário (aparece após login) -->
+            <div id="userInfo" style="display: none;">
+                <div class="user-info">
+                    <img id="userPhoto" src="https://via.placeholder.com/80" alt="User avatar">
+                    <h3 id="userName">ACCESS GRANTED</h3>
+                    <p id="userEmail">user@matrix.com</p>
+                    <button class="btn btn-logout" onclick="logout()">
+                        <i class="fas fa-power-off"></i> LOGOUT
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Matrix Background Effect
+        const canvas = document.getElementById('matrix-bg');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        const matrix = "ABCDEFGHIJKLMNOPQRSTUVWXYZ123456789@#$%^&*()*&^%+-/~{[|`]}";
+        const matrixArray = matrix.split("");
+
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+
+        const drops = [];
+        for(let x = 0; x < columns; x++) {
+            drops[x] = Math.floor(Math.random() * canvas.height / fontSize);
+        }
+
+        function drawMatrix() {
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.04)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.fillStyle = '#0F0';
+            ctx.font = fontSize + 'px monospace';
+
+            for(let i = 0; i < drops.length; i++) {
+                const text = matrixArray[Math.floor(Math.random() * matrixArray.length)];
+                ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if(drops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 35);
+
+        // Ajustar canvas quando a janela for redimensionada
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        });
+
+        // Configuração do Firebase (SUBSTITUA COM SUAS CREDENCIAIS)
+        const firebaseConfig = {
+            apiKey: "AIzaSyBkM-lQlh3_6bWc2wO9l5QvQdXxXxXxXxX", // Substitua com suas credenciais
+            authDomain: "seu-projeto.firebaseapp.com",      // Substitua com suas credenciais
+            projectId: "seu-projeto",                       // Substitua com suas credenciais
+            storageBucket: "seu-projeto.appspot.com",       // Substitua com suas credenciais
+            messagingSenderId: "000000000000",               // Substitua com suas credenciais
+            appId: "1:000000000000:web:0000000000000000"    // Substitua com suas credenciais
+        };
+
+        // Inicializar Firebase
+        firebase.initializeApp(firebaseConfig);
+        const auth = firebase.auth();
+
+        // Configuração do provedor Google
+        const googleProvider = new firebase.auth.GoogleAuthProvider();
+        googleProvider.addScope('profile');
+        googleProvider.addScope('email');
+
+        // Elementos DOM
+        const authForms = document.getElementById('authForms');
+        const userInfo = document.getElementById('userInfo');
+        const messageEl = document.getElementById('message');
+        const userName = document.getElementById('userName');
+        const userEmail = document.getElementById('userEmail');
+        const userPhoto = document.getElementById('userPhoto');
+
+        // Verificar estado de autenticação
+        auth.onAuthStateChanged((user) => {
+            if (user) {
+                // Usuário logado
+                authForms.style.display = 'none';
+                userInfo.style.display = 'block';
+                
+                userName.textContent = user.displayName || 'Hacker Anônimo';
+                userEmail.textContent = user.email;
+                userPhoto.src = user.photoURL || 'https://via.placeholder.com/80/000/0f0?text=HACKER';
+                
+                // Efeito de console
+                console.log('%c🚀 ACESSO CONCEDIDO AO SISTEMA', 'color: #0f0; font-size: 16px; font-weight: bold;');
+            } else {
+                // Usuário não logado
+                authForms.style.display = 'block';
+                userInfo.style.display = 'none';
+            }
+        });
+
+        // Função para mostrar mensagem
+        function showMessage(text, type) {
+            messageEl.textContent = '> ' + text;
+            messageEl.className = `message ${type}`;
+            
+            // Auto-hide após 5 segundos
+            setTimeout(() => {
+                messageEl.style.display = 'none';
+            }, 5000);
+        }
+
+        // Trocar entre tabs
+        function switchTab(tab) {
+            const tabs = document.querySelectorAll('.tab-btn');
+            const contents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            contents.forEach(content => {
+                content.classList.remove('active');
+            });
+            
+            if (tab === 'login') {
+                tabs[0].classList.add('active');
+                document.getElementById('loginForm').classList.add('active');
+                console.log('%c🔐 MODO LOGIN ATIVADO', 'color: #0f0; font-size: 12px;');
+            } else {
+                tabs[1].classList.add('active');
+                document.getElementById('registerForm').classList.add('active');
+                console.log('%c📝 MODO REGISTRO ATIVADO', 'color: #0f0; font-size: 12px;');
+            }
+        }
+
+        // Login com email/senha
+        function handleLogin(event) {
+            event.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            console.log('%c🔑 TENTANDO LOGIN...', 'color: #0f0; font-size: 12px;');
+            
+            auth.signInWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    showMessage('✅ ACESSO CONCEDIDO!', 'success');
+                    document.getElementById('loginEmail').value = '';
+                    document.getElementById('loginPassword').value = '';
+                    console.log('%c✅ LOGIN BEM-SUCEDIDO', 'color: #0f0; font-size: 14px; font-weight: bold;');
+                })
+                .catch((error) => {
+                    let errorMessage = '❌ ERRO: ';
+                    switch(error.code) {
+                        case 'auth/user-not-found':
+                            errorMessage += 'USUÁRIO NÃO ENCONTRADO';
+                            break;
+                        case 'auth/wrong-password':
+                            errorMessage += 'SENHA INCORRETA';
+                            break;
+                        case 'auth/invalid-email':
+                            errorMessage += 'EMAIL INVÁLIDO';
+                            break;
+                        default:
+                            errorMessage += error.message;
+                    }
+                    showMessage(errorMessage, 'error');
+                    console.log('%c' + errorMessage, 'color: #f00; font-size: 12px;');
+                });
+        }
+
+        // Registrar novo usuário
+        function handleRegister(event) {
+            event.preventDefault();
+            
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            
+            console.log('%c📝 CRIANDO NOVA CONTA...', 'color: #0f0; font-size: 12px;');
+            
+            auth.createUserWithEmailAndPassword(email, password)
+                .then((userCredential) => {
+                    // Atualizar perfil do usuário
+                    return userCredential.user.updateProfile({
+                        displayName: name
+                    }).then(() => {
+                        showMessage('✅ CONTA CRIADA COM SUCESSO!', 'success');
+                        document.getElementById('registerName').value = '';
+                        document.getElementById('registerEmail').value = '';
+                        document.getElementById('registerPassword').value = '';
+                        console.log('%c✅ CONTA CRIADA: ' + name, 'color: #0f0; font-size: 14px; font-weight: bold;');
+                    });
+                })
+                .catch((error) => {
+                    let errorMessage = '❌ ERRO: ';
+                    switch(error.code) {
+                        case 'auth/email-already-in-use':
+                            errorMessage += 'EMAIL JÁ ESTÁ EM USO';
+                            break;
+                        case 'auth/weak-password':
+                            errorMessage += 'SENHA MUITO FRACA (USE 6+ CARACTERES)';
+                            break;
+                        default:
+                            errorMessage += error.message;
+                    }
+                    showMessage(errorMessage, 'error');
+                    console.log('%c' + errorMessage, 'color: #f00; font-size: 12px;');
+                });
+        }
+
+        // Login com Google
+        function loginWithGoogle() {
+            console.log('%c🔐 TENTANDO LOGIN COM GOOGLE...', 'color: #0f0; font-size: 12px;');
+            
+            auth.signInWithPopup(googleProvider)
+                .then((result) => {
+                    showMessage('✅ LOGIN GOOGLE BEM-SUCEDIDO!', 'success');
+                    console.log('%c✅ LOGIN GOOGLE BEM-SUCEDIDO', 'color: #0f0; font-size: 14px; font-weight: bold;');
+                })
+                .catch((error) => {
+                    showMessage('❌ ERRO NO LOGIN GOOGLE: ' + error.message, 'error');
+                    console.log('%c❌ ERRO GOOGLE: ' + error.message, 'color: #f00; font-size: 12px;');
+                });
+        }
+
+        // Logout
+        function logout() {
+            console.log('%c👋 FAZENDO LOGOUT...', 'color: #ff0; font-size: 12px;');
+            
+            auth.signOut()
+                .then(() => {
+                    showMessage('✅ LOGOUT REALIZADO!', 'success');
+                    console.log('%c👋 LOGOUT BEM-SUCEDIDO', 'color: #ff0; font-size: 14px; font-weight: bold;');
+                })
+                .catch((error) => {
+                    showMessage('❌ ERRO NO LOGOUT: ' + error.message, 'error');
+                    console.log('%c❌ ERRO LOGOUT: ' + error.message, 'color: #f00; font-size: 12px;');
+                });
+        }
+
+        // Reset de senha
+        function resetPassword(event) {
+            event.preventDefault();
+            
+            const email = prompt('📧 DIGITE SEU EMAIL PARA RECUPERAÇÃO:');
+            
+            if (email) {
+                console.log('%c🔐 ENVIANDO EMAIL DE RECUPERAÇÃO...', 'color: #0f0; font-size: 12px;');
+                
+                auth.sendPasswordResetEmail(email)
+                    .then(() => {
+                        showMessage('✅ EMAIL DE RECUPERAÇÃO ENVIADO!', 'success');
+                        console.log('%c✅ EMAIL DE RECUPERAÇÃO ENVIADO PARA: ' + email, 'color: #0f0; font-size: 12px;');
+                    })
+                    .catch((error) => {
+                        showMessage('❌ ERRO AO ENVIAR EMAIL: ' + error.message, 'error');
+                        console.log('%c❌ ERRO RECUPERAÇÃO: ' + error.message, 'color: #f00; font-size: 12px;');
+                    });
+            }
+        }
+
+        // Tornar funções globais
+        window.switchTab = switchTab;
+        window.handleLogin = handleLogin;
+        window.handleRegister = handleRegister;
+        window.loginWithGoogle = loginWithGoogle;
+        window.logout = logout;
+        window.resetPassword = resetPassword;
+    </script>
+</body>
+</html>
